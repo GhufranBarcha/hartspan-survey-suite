@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling artifacts
+.claude/
+.playwright-mcp/
+
+# local assistant/context files
+AGENTS.md
+CLAUDE.md
+
+# editor settings
+.vscode/
+.idea/
