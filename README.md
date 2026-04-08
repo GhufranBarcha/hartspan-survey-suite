@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hartspan Survey Suite
 
-## Getting Started
+Recreated Hartspan-branded survey flows in Next.js with config-driven validation/branching and n8n webhook submission.
 
-First, run the development server:
+## Included forms
+
+- **Exit Intent Survey** (`/survey/exit-intent`)
+- **Returning Customer Post-Purchase Survey** (`/survey/returning-customer`)
+- **New Customer Post-Purchase Survey** (`/survey/new-customer`)
+
+## Features
+
+- Shared survey engine (no duplicated hardcoded form logic)
+- Required/optional field handling
+- Email validation and checkbox minimum selection
+- Branching logic for attribution flow
+- Thank-you/reward screen handling
+- API forwarder for n8n webhook submission
+- Hartspan-matched visual styling
+
+## Project structure
+
+- `src/lib/surveys/configs/*` — form definitions
+- `src/lib/surveys/engine.ts` — step progression + branching
+- `src/lib/surveys/validation.ts` — field validation rules
+- `src/components/survey/SurveyForm.tsx` — shared interactive UI
+- `src/app/survey/[slug]/page.tsx` — dynamic survey route
+- `src/app/api/submit/route.ts` — webhook forward endpoint
+- `src/lib/webhook.ts` — n8n forwarding utility
+- `theme.md` — visual system notes and brand styling guidance
+
+## Environment setup
+
+Copy the example file and set your webhook URL:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.examples .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then edit `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+N8N_WEBHOOK_URL=https://your-n8n-domain/webhook/your-webhook-id
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run locally
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open: `http://localhost:3000`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Build and checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint
+npm run build
+```
 
-## Deploy on Vercel
+## Submission flow
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Client form submission path:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`SurveyForm -> /api/submit -> src/lib/webhook.ts -> N8N_WEBHOOK_URL`
+
+## Notes
+
+- Webhook authentication is intentionally left flexible for your later config.
+- If you want bearer/query auth, add it in `src/lib/webhook.ts` and document corresponding env vars.
